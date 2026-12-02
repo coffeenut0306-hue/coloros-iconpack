@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: test (py${{ matrix.python }} / ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.12"]
+        exclude:
+          # ubuntu-latest 已是 24.04，而 actions/setup-python 在 24.04 上没有
+          # Python 3.9 的预编译包，会卡在装解释器那步。3.9 改跑 22.04。
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-22.04
+            python: "3.9"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+      - run: python -m iconpack --version
+
+  build-smoke:
+    name: end-to-end build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装依赖与 openssl
+        run: |
+          python -m pip install -e .
+          sudo apt-get update -qq && sudo apt-get install -y -qq openssl
+      - name: 下载 Android 工具链
+        run: python -m iconpack install-tools
+      - name: 生成示例素材
+        run: python examples/generate_demo_images.py examples/demo/raw
+      - name: 构建图标包
+        run: python -m iconpack build --workspace examples/demo
+      - name: 校验产物
+        run: |
+          ls -la examples/demo/*.apk
+          python -m iconpack verify examples/demo/*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-iconpack
+          path: |
+            examples/demo/*.apk
+            examples/demo/icons/_preview.png

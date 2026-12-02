@@ -1,0 +1,13 @@
+{
+  "_comment": "示例：图片由 examples/generate_demo_images.py 生成，全是合成图形。app 字段用内置应用库的 key，此处是借用它们的包名做演示。",
+  "app_name": "Demo Icon Pack",
+  "package": "com.example.demoiconpack",
+  "version_code": 1,
+  "version_name": "1.0",
+  "icons": [
+    { "app": "settings", "image": "raw/demo_black.jpg", "drawable": "demo_black", "label": "黑底圆角" },
+    { "app": "alipay", "image": "raw/demo_white.jpg", "drawable": "demo_white", "label": "白底镂空" },
+    { "app": "doubao", "image": "raw/demo_full.jpg", "drawable": "demo_full", "label": "满幅插画", "bg": "full", "zoom": 0.08 },
+    { "app": "wechat", "image": "raw/demo_line.jpg", "drawable": "demo_line", "label": "黑底线稿" }
+  ]
+}

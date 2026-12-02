@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "coloros-iconpack"
+version = "0.1.0"
+description = "Turn custom images into installable Android icon pack APKs — no Gradle, no Android Studio"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "coffeenut0306-hue" }]
+keywords = ["android", "coloros", "oppo", "icon-pack", "aapt2", "apk"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Multimedia :: Graphics",
+]
+dependencies = ["pillow>=9.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+coloros-iconpack = "iconpack.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/coffeenut0306-hue/coloros-iconpack"
+Repository = "https://github.com/coffeenut0306-hue/coloros-iconpack"
+Issues = "https://github.com/coffeenut0306-hue/coloros-iconpack/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+iconpack = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,296 @@
+{
+  "schema": 1,
+  "updated": "2026-12-02",
+  "note": "packages[0] 是主包名。components 是 ComponentInfo 里斜杠后那段 Activity，不确定就留空——所有支持的启动器都能用「仅包名」兜底匹配。",
+  "apps": {
+    "wechat": {
+      "label": "微信",
+      "drawable": "wechat",
+      "packages": ["com.tencent.mm"],
+      "components": ["com.tencent.mm/com.tencent.mm.ui.LauncherUI"]
+    },
+    "qq": {
+      "label": "QQ",
+      "drawable": "qq",
+      "packages": ["com.tencent.mobileqq"],
+      "components": ["com.tencent.mobileqq/com.tencent.mobileqq.activity.SplashActivity"]
+    },
+    "alipay": {
+      "label": "支付宝",
+      "drawable": "alipay",
+      "packages": ["com.eg.android.AlipayGphone"],
+      "components": ["com.eg.android.AlipayGphone/com.eg.android.AlipayGphone.AlipayLogin"]
+    },
+    "xhs": {
+      "label": "小红书",
+      "drawable": "xhs",
+      "packages": ["com.xingin.xhs"],
+      "components": ["com.xingin.xhs/com.xingin.xhs.index.v2.IndexActivityV2"]
+    },
+    "doubao": {
+      "label": "豆包",
+      "drawable": "doubao",
+      "packages": ["com.larus.nova"],
+      "components": []
+    },
+    "baidu_netdisk": {
+      "label": "百度网盘",
+      "drawable": "netdisk",
+      "packages": ["com.baidu.netdisk"],
+      "components": ["com.baidu.netdisk/com.baidu.netdisk.ui.MainActivity"]
+    },
+    "taobao": {
+      "label": "淘宝",
+      "drawable": "taobao",
+      "packages": ["com.taobao.taobao"],
+      "components": ["com.taobao.taobao/com.taobao.tao.welcome.Welcome"]
+    },
+    "douyin": {
+      "label": "抖音",
+      "drawable": "douyin",
+      "packages": ["com.ss.android.ugc.aweme"],
+      "components": ["com.ss.android.ugc.aweme/com.ss.android.ugc.aweme.splash.SplashActivity"]
+    },
+    "weibo": {
+      "label": "微博",
+      "drawable": "weibo",
+      "packages": ["com.sina.weibo"],
+      "components": ["com.sina.weibo/com.sina.weibo.SplashActivity"]
+    },
+    "bilibili": {
+      "label": "哔哩哔哩",
+      "drawable": "bilibili",
+      "packages": ["tv.danmaku.bili"],
+      "components": ["tv.danmaku.bili/tv.danmaku.bili.MainActivityV2"]
+    },
+    "netease_music": {
+      "label": "网易云音乐",
+      "drawable": "netease_music",
+      "packages": ["com.netease.cloudmusic"],
+      "components": []
+    },
+    "qqmusic": {
+      "label": "QQ音乐",
+      "drawable": "qqmusic",
+      "packages": ["com.tencent.qqmusic"],
+      "components": []
+    },
+    "amap": {
+      "label": "高德地图",
+      "drawable": "amap",
+      "packages": ["com.autonavi.minimap"],
+      "components": []
+    },
+    "meituan": {
+      "label": "美团",
+      "drawable": "meituan",
+      "packages": ["com.sankuai.meituan"],
+      "components": []
+    },
+    "jd": {
+      "label": "京东",
+      "drawable": "jd",
+      "packages": ["com.jingdong.app.mall"],
+      "components": []
+    },
+    "pdd": {
+      "label": "拼多多",
+      "drawable": "pdd",
+      "packages": ["com.xunmeng.pinduoduo"],
+      "components": []
+    },
+    "dingtalk": {
+      "label": "钉钉",
+      "drawable": "dingtalk",
+      "packages": ["com.alibaba.android.rimet"],
+      "components": []
+    },
+    "zhihu": {
+      "label": "知乎",
+      "drawable": "zhihu",
+      "packages": ["com.zhihu.android"],
+      "components": []
+    },
+    "sgame": {
+      "label": "王者荣耀",
+      "drawable": "sgame",
+      "packages": ["com.tencent.tmgp.sgame"],
+      "components": []
+    },
+    "keep": {
+      "label": "Keep",
+      "drawable": "keep",
+      "packages": ["com.gotokeep.keep"],
+      "components": []
+    },
+
+    "sms": {
+      "label": "信息",
+      "drawable": "sms",
+      "packages": ["com.android.mms"],
+      "components": ["com.android.mms/com.android.mms.ui.ConversationList"]
+    },
+    "phone": {
+      "label": "电话",
+      "drawable": "phone",
+      "packages": [
+        "com.android.contacts",
+        "com.coloros.contacts",
+        "com.oplus.contacts"
+      ],
+      "components": [
+        "com.android.contacts/com.android.contacts.activities.DialtactsActivity"
+      ],
+      "note": "ColorOS 的桌面「电话」图标由通讯录 App 承载，com.android.phone 只是通信服务、没有桌面图标。这是最容易搞错的一条。"
+    },
+    "contacts": {
+      "label": "联系人",
+      "drawable": "contacts",
+      "packages": ["com.android.contacts"],
+      "components": []
+    },
+    "settings": {
+      "label": "设置",
+      "drawable": "settings",
+      "packages": ["com.android.settings"],
+      "components": ["com.android.settings/com.android.settings.Settings"]
+    },
+    "filemanager": {
+      "label": "文件管理",
+      "drawable": "filemanager",
+      "packages": [
+        "com.coloros.filemanager",
+        "com.oppo.filemanager",
+        "com.oneplus.filemanager"
+      ],
+      "components": ["com.coloros.filemanager/com.coloros.filemanager.Main"]
+    },
+    "camera": {
+      "label": "相机",
+      "drawable": "camera",
+      "packages": ["com.oplus.camera", "com.coloros.camera"],
+      "components": []
+    },
+    "gallery": {
+      "label": "相册",
+      "drawable": "gallery",
+      "packages": ["com.coloros.gallery3d", "com.oplus.gallery3d"],
+      "components": []
+    },
+    "clock": {
+      "label": "时钟",
+      "drawable": "clock",
+      "packages": ["com.coloros.alarmclock", "com.oplus.alarmclock"],
+      "components": []
+    },
+    "calculator": {
+      "label": "计算器",
+      "drawable": "calculator",
+      "packages": ["com.coloros.calculator", "com.oplus.calculator"],
+      "components": []
+    },
+    "calendar": {
+      "label": "日历",
+      "drawable": "calendar",
+      "packages": ["com.coloros.calendar", "com.oplus.calendar"],
+      "components": []
+    },
+    "weather": {
+      "label": "天气",
+      "drawable": "weather",
+      "packages": ["com.coloros.weather2", "com.coloros.weather"],
+      "components": []
+    },
+    "browser": {
+      "label": "浏览器",
+      "drawable": "browser",
+      "packages": ["com.heytap.browser", "com.android.browser"],
+      "components": []
+    },
+    "appmarket": {
+      "label": "软件商店",
+      "drawable": "appmarket",
+      "packages": ["com.heytap.market", "com.oppo.market"],
+      "components": []
+    },
+    "email": {
+      "label": "邮件",
+      "drawable": "email",
+      "packages": ["com.android.email", "com.oplus.email"],
+      "components": []
+    },
+    "recorder": {
+      "label": "录音",
+      "drawable": "recorder",
+      "packages": ["com.coloros.soundrecorder", "com.oplus.soundrecorder"],
+      "components": []
+    },
+    "notes": {
+      "label": "便签",
+      "drawable": "notes",
+      "packages": ["com.coloros.note", "com.oplus.note"],
+      "components": []
+    },
+
+    "chrome": {
+      "label": "Chrome",
+      "drawable": "chrome",
+      "packages": ["com.android.chrome"],
+      "components": ["com.android.chrome/com.google.android.apps.chrome.Main"]
+    },
+    "youtube": {
+      "label": "YouTube",
+      "drawable": "youtube",
+      "packages": ["com.google.android.youtube"],
+      "components": []
+    },
+    "gmail": {
+      "label": "Gmail",
+      "drawable": "gmail",
+      "packages": ["com.google.android.gm"],
+      "components": []
+    },
+    "maps": {
+      "label": "Google 地图",
+      "drawable": "maps",
+      "packages": ["com.google.android.apps.maps"],
+      "components": []
+    },
+    "playstore": {
+      "label": "Play 商店",
+      "drawable": "playstore",
+      "packages": ["com.android.vending"],
+      "components": []
+    },
+    "telegram": {
+      "label": "Telegram",
+      "drawable": "telegram",
+      "packages": ["org.telegram.messenger"],
+      "components": []
+    },
+    "whatsapp": {
+      "label": "WhatsApp",
+      "drawable": "whatsapp",
+      "packages": ["com.whatsapp"],
+      "components": []
+    },
+    "instagram": {
+      "label": "Instagram",
+      "drawable": "instagram",
+      "packages": ["com.instagram.android"],
+      "components": []
+    },
+    "spotify": {
+      "label": "Spotify",
+      "drawable": "spotify",
+      "packages": ["com.spotify.music"],
+      "components": []
+    },
+    "github": {
+      "label": "GitHub",
+      "drawable": "github",
+      "packages": ["com.github.android"],
+      "components": []
+    }
+  }
+}

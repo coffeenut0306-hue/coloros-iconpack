@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# 本工具的工作区产物
+workspaces/
+icons/
+process_report.json
+*.apk
+compiled.zip
+raw.apk
+aligned.apk
+signed.apk
+
+# 签名密钥绝不入库
+key.pk8
+key.pem
+cert.pem
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
