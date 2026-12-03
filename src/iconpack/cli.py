@@ -43,7 +43,12 @@ def _print_banner(text: str) -> None:
 
 
 def cmd_init(args) -> int:
-    ws = Path(args.dir or ".")
+    # 两种写法同时给是用法错误：静默取其中一个，比直接报错更难查
+    if args.dir and args.dir_opt:
+        raise cfg_mod.ConfigError(
+            "目录给了两次：init <目录> 或 init --dir <目录>，选一个"
+        )
+    ws = Path(args.dir or args.dir_opt or ".").resolve()
     path = cfg_mod.init_workspace(ws, args.name)
     print(f"工作区就绪：{ws}")
     print(f"  配置：{path}")
@@ -279,7 +284,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("init", help="新建工作区")
-    s.add_argument("--dir", default=".", help="工作区目录，默认当前目录")
+    # 目录既可位置传（init mypack，和 git init 一致），也可 --dir 传
+    s.add_argument("dir", nargs="?", help="工作区目录，默认当前目录")
+    s.add_argument("--dir", dest="dir_opt", help="同上，与位置参数二选一")
     s.add_argument("--name", help="图标包名称")
     s.set_defaults(func=cmd_init)
 

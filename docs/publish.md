@@ -7,12 +7,13 @@
 发布前这几项必须过，之后每次改动也要重跑：
 
 ```bash
-# 1. 单元测试（22 个用例，纯 Pillow，0.4 秒）
+# 1. 单元测试（26 个用例，纯 Pillow，秒级）
 python -m pytest -q
 
 # 2. 干净环境安装（模拟别人第一次用）
-python -m venv /tmp/venv && /tmp/venv/Scripts/python.exe -m pip install .
-/tmp/venv/Scripts/coloros-iconpack doctor
+python -m venv .venv-clean
+.venv-clean/Scripts/python.exe -m pip install .    # macOS / Linux 换成 .venv-clean/bin/python
+.venv-clean/Scripts/python.exe -m iconpack doctor
 
 # 3. 端到端出包（不依赖你本机的任何缓存）
 python -m iconpack install-tools          # 首次下载约 100MB，装好占 270MB

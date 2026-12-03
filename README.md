@@ -235,7 +235,7 @@ python -m iconpack verify mypack/我的图标包.apk
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 22 个用例，纯 Pillow，0.4 秒
+pytest -q          # 26 个用例，纯 Pillow，秒级
 ```
 
 ```
