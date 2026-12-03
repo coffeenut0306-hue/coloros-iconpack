@@ -1,6 +1,7 @@
 # 发布到 GitHub
 
-这份是给你自己看的操作手册。项目已经 `git init` 并在本地提交过了，只差推送。
+这份是给你自己看的操作手册。仓库已经上线（公开，当前 `v0.1.1`），下面这些步骤当上架记录留着；
+以后每次改动，照第 0 节三步重跑再推。
 
 ## 0. 先确认可复用性（已完成，可跳过）
 
@@ -25,7 +26,7 @@ python -m iconpack verify "examples/demo/Demo Icon Pack.apk"
 
 第 3 步就是别人拿到仓库后的完整体验，能跑通才说明真的可复用。
 
-## 1. 补仓库地址（可选，推送后再做）
+## 1. 补仓库地址（已完成，换人接手时改这几处）
 
 代码里已经没有 `yourname` 这类占位符了，`README` 也不写死克隆地址。
 元数据（`pyproject.toml`）已经填好，换人接手时改这几行即可：
@@ -73,8 +74,8 @@ git branch -M main
 git push -u origin main
 ```
 
-> 这个仓库目前是**私有**。想公开：仓库 Settings → 最下面 Danger Zone →
-> Change visibility。公开前先看一眼 README 里的免责声明。
+> 仓库目前是**公开**的。要改可见性：Settings → 最下面 Danger Zone →
+> Change visibility。改成私有时先确认没人依赖 `git clone` 地址。
 
 ### 方式 B：命令行（gh CLI）
 
@@ -108,12 +109,14 @@ pip install git+https://github.com/<你>/coloros-iconpack.git
 ## 6. 打版本（可选）
 
 ```bash
-git tag -a v0.1.0 -m "first working release"
-git push origin v0.1.0
+git tag -a v0.1.1 -m "fix: init 命令与文档不一致"
+git push origin v0.1.1
 ```
 
-然后在 GitHub → Releases → Draft a new release → 选 tag → 写清楚
-"支持 Windows/macOS/Linux；首次运行会自动下载约 100MB 工具链（装好占 270MB）"。
+然后在 GitHub → Releases → Draft a new release → 选 tag → 写清楚这一版改了什么。
+首个版本的说明里写了「支持 Windows/macOS/Linux；首次运行会自动下载约 100MB 工具链（装好占 270MB）」。
+
+`-a` 别省：轻量标签没有打标人和说明，`git describe` 读到的信息也少一截。
 
 ## 7. 发 PyPI（可选，先别急）
 
