@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "coloros-iconpack"
-version = "0.1.1"
+version = "0.1.2"
 description = "Turn custom images into installable Android icon pack APKs — no Gradle, no Android Studio"
 readme = "README.md"
 requires-python = ">=3.9"

@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import shutil
 import sys
 import zipfile
 from pathlib import Path
@@ -30,6 +32,7 @@ from .tools import (
     find_toolchain,
     install_tools,
     require_toolchain,
+    run,
 )
 
 PREVIEW_CELL = 220
@@ -53,6 +56,12 @@ def cmd_init(args) -> int:
     print(f"工作区就绪：{ws}")
     print(f"  配置：{path}")
     print(f"  图片放这里：{ws / 'raw'}")
+    try:
+        pkg = json.loads(path.read_text(encoding="utf-8")).get("package", "")
+    except (OSError, ValueError):
+        pkg = ""
+    if pkg:
+        print(f"  包名：{pkg}（已按目录名生成，唯一。改它 = 手机上会多出一个图标包）")
     print("\n下一步：")
     print("  1. 把截图/图片丢进 raw/")
     print("  2. 编辑 iconpack.json，icons 里每项写 { \"app\": \"wechat\", \"image\": \"raw/xxx.jpg\" }")
@@ -119,6 +128,23 @@ def cmd_doctor(args) -> int:
             print("  ! 没有 java，APK 签名会失败")
             ok = False
 
+    # 签名密钥与 openssl：这两项只在"签名"那一刻才用得上，但没装 openssl 的人
+    # 会先跑完图片处理、再下完 100MB 工具链，最后一步才失败。自检要在门口就拦住。
+    have_key = bool(
+        tc and (tc.keystore_dir / "key.pk8").exists() and (tc.keystore_dir / "cert.pem").exists()
+    )
+    if have_key:
+        print(f"签名密钥  已就绪  {tc.keystore_dir}")
+        print("           ! 别删、记得备份：换了密钥，手机上只能先卸载才能装新版")
+    elif tc is not None:
+        where = tc.keystore_dir
+        if shutil.which("openssl"):
+            print(f"签名密钥  还没有，首次 build 时自动生成到 {where}")
+        else:
+            print(f"签名密钥  还没有，且找不到 openssl → 签名会失败")
+            print("           Windows 装 Git for Windows 就自带 openssl；macOS/Linux 一般已内置")
+            ok = False
+
     ws = args.workspace or "."
     p = Path(ws) / cfg_mod.CONFIG_NAME
     if p.exists():
@@ -126,8 +152,14 @@ def cmd_doctor(args) -> int:
             cfg = cfg_mod.load(Path(ws))
             print(f"配置    {p}  图标 {len(cfg['icons'])} 个  package={cfg['package']}")
         except cfg_mod.ConfigError as exc:
-            print(f"配置    有问题：{exc}")
-            ok = False
+            msg = str(exc)
+            if "图片不存在" in msg:
+                # 刚 init 出来的工作区就是这种状态，不该算"配置坏了"
+                print(f"配置    还缺图片（正常）：{msg}")
+                print("        把图片放进 raw/，再改 iconpack.json 里对应的 image")
+            else:
+                print(f"配置    有问题：{msg}")
+                ok = False
     else:
         print(f"配置    还没有（{p}）")
 
@@ -220,6 +252,46 @@ def cmd_process(args) -> int:
 # ---------------------------------------------------------------- build
 
 
+def _prev_version_code(tc, apk: Path) -> int | None:
+    """读上一次产物里的 versionCode。读不到（没有旧包/文件损坏）就返回 None。"""
+    if not apk.exists():
+        return None
+    r = run([tc.aapt2, "dump", "badging", apk])
+    m = re.search(r"versionCode='(\d+)'", r.out)
+    return int(m.group(1)) if m else None
+
+
+def _version_guard(tc, ws: Path, apk_path: Path, cfg: dict, bump: bool) -> None:
+    """出包前确认 version_code 真的变大了。
+
+    桌面（ColorOS / 多数第三方启动器）按「包名 + 版本」缓存图标。
+    版本号没变时包能装上，但桌面大概率沿用旧缓存，用户看到的是"装了等于没装"。
+    版本号变小时 Android 直接拒装（INSTALL_FAILED_VERSION_DOWNGRADE）。
+    这两种都不是靠"重新选一遍图标包"能解释清楚的，所以必须在出包时就喊出来。
+    """
+    prev = _prev_version_code(tc, apk_path)
+    vc = int(cfg["version_code"])
+
+    if bump:
+        if prev is None:
+            # 还没有旧包，没有"比谁大"的问题，保持配置里的值就好
+            print(f"  · 首次出包，version_code 保持 {vc}")
+            return
+        cfg["version_code"] = prev + 1
+        cfg_mod.set_version_code(ws, cfg["version_code"])
+        print(f"  · version_code → {cfg['version_code']}（已写回 iconpack.json）")
+        return
+
+    if prev is None:
+        return
+    if vc < prev:
+        print(f"  ! version_code {vc} 比上一版 {prev} 小 —— 手机上会拒装（版本降级）")
+        print(f"    改成 {prev + 1} 以上，或者直接用 build --bump")
+    elif vc == prev:
+        print(f"  ! version_code 还是 {prev}，和上一版相同")
+        print(f"    桌面按「包名+版本」缓存，装上很可能图标不变。建议改成 {prev + 1}，或加 --bump")
+
+
 def cmd_build(args) -> int:
     ws = Path(args.workspace or ".")
     cfg = cfg_mod.load(ws)
@@ -239,8 +311,9 @@ def cmd_build(args) -> int:
             tc = install_tools()
         _print_banner("构建图标包 APK")
         proj = ws / "build" / "apkproj"
-        generate_project(cfg, icons, proj)
         apk_path = out_dir / f'{cfg["app_name"]}.apk'
+        _version_guard(tc, ws, apk_path, cfg, args.bump)
+        generate_project(cfg, icons, proj)
         build_apk(tc, proj, apk_path)
         produced.append(apk_path)
         print(f"  → {apk_path}  {apk_path.stat().st_size:,} 字节")
@@ -253,6 +326,7 @@ def cmd_build(args) -> int:
     for p in produced:
         print(f"  {p}")
     print("\n装上之后：桌面双指捏合 → 图标 → 选这个包（不需要打开它，应用列表里也没有它）")
+    print("图标没变：同一入口先切「默认」再切回本包——桌面按「包名+版本」缓存，重选一次才重读")
     return 0
 
 
@@ -311,8 +385,13 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("build", help="处理图片并出包")
     s.add_argument("--workspace", default=".")
     s.add_argument("--out", help="产物输出目录，默认工作区根目录")
+    s.add_argument(
+        "--bump",
+        action="store_true",
+        help="自动把 version_code 加 1（并写回 iconpack.json），避免新版被桌面缓存挡住",
+    )
     s.add_argument("--no-apk", dest="apk", action="store_false", help="只处理图片，不出包")
-    s.set_defaults(func=cmd_build, apk=True)
+    s.set_defaults(func=cmd_build, apk=True, bump=False)
 
     s = sub.add_parser("verify", help="校验已有 APK")
     s.add_argument("apk")

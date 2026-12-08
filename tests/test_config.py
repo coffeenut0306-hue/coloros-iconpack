@@ -96,3 +96,96 @@ def test_unknown_bg_rejected():
             {"package": "com.a.b", "icons": [{"app": "wechat", "image": "x.png", "bg": "red"}]}
         )
     assert "bg" in str(e.value)
+
+
+def test_init_generates_unique_package(tmp_path):
+    """默认包名必须随目录变，否则两个人（或两份工作区）会撞成签名冲突。
+
+    这里直接读 json，不走 config.load：刚 init 的工作区还没有图片，
+    load 会因为"图片不存在"报错，那是另一条（正确的）检查。
+    """
+    import json
+
+    a = tmp_path / "pack-a"
+    b = tmp_path / "pack-b"
+    pa = config.init_workspace(a, "A")
+    pb = config.init_workspace(b, "B")
+    pkg_a = json.loads(pa.read_text(encoding="utf-8"))["package"]
+    pkg_b = json.loads(pb.read_text(encoding="utf-8"))["package"]
+    assert pkg_a != pkg_b
+    assert pkg_a.startswith("com.packa.iconpack.")
+    assert pa.is_file() and pb.is_file()
+
+
+def test_init_package_is_stable_for_same_dir(tmp_path):
+    a = tmp_path / "same"
+    a.mkdir()
+    assert config.default_package(a) == config.default_package(a)
+
+
+def test_missing_package_rejected():
+    with pytest.raises(config.ConfigError) as e:
+        config.validate({"icons": [{"app": "wechat"}]})
+    assert "package" in str(e.value)
+
+
+def test_string_version_code_is_coerced(tmp_path):
+    img = _touch(tmp_path, "a.png")
+    cfg = config.validate(
+        {"package": "com.a.b", "version_code": "7", "icons": [{"app": "wechat", "image": img}]},
+        tmp_path,
+    )
+    assert cfg["version_code"] == 7
+
+
+@pytest.mark.parametrize("vc", ["abc", 0, -3, 1.5, True])
+def test_bad_version_code_rejected(vc):
+    """version_code 非法时要在校验阶段说清楚，而不是丢给 aapt2 报原始错误。"""
+    with pytest.raises(config.ConfigError):
+        config.validate({"package": "com.a.b", "version_code": vc, "icons": [{"app": "wechat"}]})
+
+
+def test_version_name_cannot_inject_attributes(tmp_path):
+    """version_name 会原样进 manifest，带引号能把后面的属性顶掉。"""
+    img = _touch(tmp_path, "a.png")
+    with pytest.raises(config.ConfigError) as e:
+        config.validate(
+            {"package": "com.a.b", "version_name": '1.4" extra="x',
+             "icons": [{"app": "wechat", "image": img}]},
+            tmp_path,
+        )
+    assert "version_name" in str(e.value)
+
+
+@pytest.mark.parametrize("name", ["我的/图标包", "../逃逸", 'x"y', "a:b", "a<b"])
+def test_bad_app_name_rejected(name, tmp_path):
+    """app_name 会被当作 APK 文件名：/ 会多建目录，../ 会写到工作区外。"""
+    img = _touch(tmp_path, "a.png")
+    with pytest.raises(config.ConfigError):
+        config.validate(
+            {"package": "com.a.b", "app_name": name, "icons": [{"app": "wechat", "image": img}]},
+            tmp_path,
+        )
+
+
+def test_app_name_with_ampersand_is_allowed(tmp_path):
+    """& 出现在 app_name 里是合法的：进 strings.xml 时会被转义，文件名也允许。"""
+    img = _touch(tmp_path, "a.png")
+    cfg = config.validate(
+        {"package": "com.a.b", "app_name": "A&B 图标", "icons": [{"app": "wechat", "image": img}]},
+        tmp_path,
+    )
+    assert cfg["app_name"] == "A&B 图标"
+
+
+def test_set_version_code_keeps_other_fields(tmp_path):
+    img = _touch(tmp_path, "a.png")
+    ws = tmp_path / "ws"
+    (ws / "raw").mkdir(parents=True)
+    (ws / "raw" / "a.png").write_bytes(b"x")
+    config.save(ws, {"package": "com.a.b", "app_name": "P", "icons": [{"app": "wechat", "image": "raw/a.png"}]})
+    config.set_version_code(ws, 9)
+    raw = __import__("json").loads((ws / "iconpack.json").read_text(encoding="utf-8"))
+    assert raw["version_code"] == 9
+    assert raw["app_name"] == "P"
+    assert "_comment" not in raw

@@ -28,8 +28,8 @@ python -m iconpack init <目录> --name "<图标包名>"
 python -m iconpack process --workspace <目录>
 # 然后用看图工具打开 <目录>/icons/_preview.png 逐格检查
 
-# 4. 出包
-python -m iconpack build --workspace <目录>
+# 4. 出包（改过图就加 --bump：版本号必须比上一版大）
+python -m iconpack build --workspace <目录> --bump
 ```
 
 ## 查包名
@@ -56,6 +56,7 @@ python -m iconpack list-apps --filter 微信    # 过滤
 | 先签名再 zipalign | 会把签名破坏掉。顺序是 aapt2 → zipalign → apksigner |
 | 删 `~/.iconpack/android/keystore/` | 密钥一变，用户手机上必须先卸载旧包才能覆盖安装 |
 | 复用 package 名换新密钥 | 同上，签名冲突 |
+| 改完图直接 build，`version_code` 不动 | 桌面按「包名+版本」缓存，装上像没生效。用 `build --bump`（会写回配置） |
 | 给图标包 APK 加启动入口 | 包内没有 dex，加 `LAUNCHER` 声明点了会闪退。它本来就"点不开" |
 | 看到「应用列表里找不到它」就当成失败 | 图标包的正确位置是桌面图标设置，不是应用列表 |
 
@@ -75,3 +76,5 @@ python -m iconpack list-apps --filter 微信    # 过滤
 
 - 明确说「装完去桌面双指捏合 → 图标选它」，不要让用户去找应用图标
 - 说明覆盖安装不需要卸载
+- 主动交代缓存：**图标没变就先去同一入口切「默认」再切回来**（桌面按「包名+版本」缓存，
+  版本号没变时这条几乎必然要用到）

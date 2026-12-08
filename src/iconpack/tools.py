@@ -277,21 +277,42 @@ def tuna_jre_url(os_key: str, arch: str) -> str | None:
 
 
 def _extract_zip(zip_path: Path, dest: Path) -> None:
+    """解压到 dest，并挡掉越界条目。
+
+    直接从网上下载的压缩包不能无条件 extractall：里面若带 `../../x` 这样的名字，
+    文件会被写到 dest 外面（CVE-2007-4559 那一类）。来源是官方地址，风险低，
+    但这段代码是要给别人拿去跑的，检查一遍成本几乎为零。
+    """
     dest.mkdir(parents=True, exist_ok=True)
+    base = dest.resolve()
     with zipfile.ZipFile(zip_path) as z:
-        z.extractall(dest)
+        for info in z.infolist():
+            target = (base / info.filename).resolve()
+            if not target.is_relative_to(base):
+                raise RuntimeError(f"压缩包里有越界路径，已中止：{info.filename}")
+        z.extractall(base)
 
 
 def _extract_any(archive: Path, dest: Path) -> None:
     """Windows 拿的是 .zip，Linux/macOS 拿的是 .tar.gz。"""
-    dest.mkdir(parents=True, exist_ok=True)
     if archive.suffix.lower() == ".zip":
         _extract_zip(archive, dest)
         return
     import tarfile
 
+    dest.mkdir(parents=True, exist_ok=True)
+    base = dest.resolve()
     with tarfile.open(archive) as tf:
-        tf.extractall(dest)
+        for m in tf.getmembers():
+            target = (base / m.name).resolve()
+            if not target.is_relative_to(base):
+                raise RuntimeError(f"压缩包里有越界路径，已中止：{m.name}")
+        # Python 3.12+ 自带数据过滤（顺带挡掉符号链接/设备文件）；
+        # 3.9~3.11 没有这个参数，退回到先自查再解压。
+        try:
+            tf.extractall(base, filter="data")
+        except TypeError:
+            tf.extractall(base)
 
 
 def _first_dir(parent: Path) -> Path | None:

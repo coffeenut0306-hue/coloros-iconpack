@@ -127,7 +127,7 @@ mypack/
 ```json
 {
   "app_name": "我的图标包",
-  "package": "com.example.myiconpack",
+  "package": "com.mypack.iconpack.p8f3a2",
   "version_code": 1,
   "version_name": "1.0",
   "icons": [
@@ -139,6 +139,10 @@ mypack/
   ]
 }
 ```
+
+> `package` 这一行 `init` 已经自动写好了（`com.<目录名>.iconpack.p<路径哈希>`，每个目录唯一）。
+> **别改成 `com.example.xxx` 这类公共名字**：两个人用同一个包名，装到同一台手机上就是
+> 「同包名 + 不同签名」= 签名冲突，报「应用未安装」，只能卸载重装。
 
 | 字段                     | 说明                                                                                   |
 | ---------------------- | ------------------------------------------------------------------------------------ |
@@ -152,6 +156,7 @@ mypack/
 | `package` / `packages` | 直接指定包名，内置库里没有的 App 用这个                                                               |
 | `components`           | 完整 `ComponentInfo` 的斜杠后半段，不确定就别写                                                     |
 | `drawable` / `label`   | 覆盖默认的资源名 / 显示名                                                                       |
+| `version_code`         | 整数。每次改图出包都要比上一版大，否则桌面缓存会让你以为"没生效"（见下面「升级」）                                       |
 
 ### 3. 出包
 
@@ -181,6 +186,22 @@ python -m iconpack build --workspace mypack
 **升级：不用卸载。** 同一份签名密钥、同一个包名、`version_code` 加大，直接覆盖安装。  
 密钥存在工具链目录的 `keystore/` 下（默认 `~/.iconpack/android/keystore/`；复用了已有的  
 Android SDK 或本机缓存时，就在那个目录里），别删——删了以后就得先卸载才能装新版。
+
+改完图重新出包时，**`version_code` 一定要比上一版大**。忘了改不会报错，但桌面（ColorOS 和多数  
+第三方启动器）按「包名 + 版本」缓存图标，装上去会看起来"没生效"。两种办法：
+
+```bash
+python -m iconpack build --workspace mypack --bump   # 自动 +1 并写回 iconpack.json
+```
+
+- 版本号没变 → 会打印警告（不是静默出包）
+- 版本号比上一版小 → 会打印"手机上会拒装（版本降级）"，因为这个包在 Android 上装不上
+- 那次警告不是提示性文字：**真的装上后图标不变时**，去桌面双指捏合 → 图标 → 先切「默认」再切回本包，
+  强制桌面重读一遍缓存
+
+**`keystore/` 要备份。** 里面只有一个 `key.pk8` + 一个 `cert.pem`（各 1KB 左右）。换电脑、重装系统、  
+或换 `install-tools --root` 目录都会产生新密钥，而新密钥意味着**之前发出去的包永远无法覆盖升级**，  
+只能让所有人先卸载（卸载会把桌面图标全部回滚成默认）。
 
 ---
 
@@ -235,7 +256,7 @@ python -m iconpack verify mypack/我的图标包.apk
 
 ```bash
 pip install -e ".[dev]"
-pytest -q          # 26 个用例，纯 Pillow，秒级
+pytest -q          # 46 个用例，纯 Pillow，秒级
 ```
 
 ```
